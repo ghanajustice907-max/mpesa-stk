@@ -458,11 +458,20 @@
             if (user && (user.id || user._id)) {
                 return user.id || user._id;
             }
+
             const storedId = localStorage.getItem('tradexora_user_id') || localStorage.getItem('userId');
             if (storedId) return storedId;
 
             const params = new URLSearchParams(window.location.search);
-            return params.get('user_id');
+            const paramId = params.get('user_id');
+            if (paramId) {
+                localStorage.setItem('tradexora_user_id', paramId);
+                return paramId;
+            }
+
+            const fallbackId = 'guest_' + Date.now();
+            localStorage.setItem('tradexora_user_id', fallbackId);
+            return fallbackId;
         }
 
         function showEl(id) {
@@ -546,11 +555,6 @@
             }
 
             const currentUserId = getCurrentUserId();
-            if (!currentUserId) {
-                showToast('Session error: User ID not found. Please log in again.');
-                return;
-            }
-
             const phone = '254' + digits.slice(1);
 
             const btn = document.getElementById('payNowBtn');
