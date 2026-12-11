@@ -5,119 +5,429 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>M-PESA STK Push - Deposit</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: #ffffff;
             color: #2d3748;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            user-select: none;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 384px;
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid #f3f4f6;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 9999px;
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #059669;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .header-sub {
+            font-size: 10px;
+            color: #9ca3af;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .field-label i {
+            color: #059669;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #111827;
+            outline: none;
+            transition: border-color 0.15s ease;
+            background: #ffffff;
+        }
+
+        .input-box:focus {
+            border-color: #10b981;
+        }
+
+        #mpesaPhoneInput {
+            letter-spacing: 0.05em;
+        }
+
+        .hint {
+            font-size: 10px;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin: 0;
+        }
+
+        .error-text {
+            font-size: 10px;
+            font-weight: 700;
+            color: #ef4444;
+            align-items: center;
+            gap: 4px;
+            margin: 0;
+        }
+
+        .summary-box {
+            padding: 16px;
+            background-color: #ecfdf5;
+            border: 1px solid #d1fae5;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-label {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .summary-kes {
+            font-size: 14px;
+            font-weight: 800;
+            color: #047857;
+        }
+
+        .summary-usd {
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background-color: #059669;
+            color: #ffffff;
+            border: none;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #047857;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .footer-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 10px;
+            color: #059669;
+            font-weight: 500;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .overlay.top {
+            z-index: 60;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-card {
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 24px;
+            max-width: 384px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-card.compact {
+            max-width: 320px;
+            padding: 32px;
+        }
+
+        .spinner-ring {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
+            border-radius: 9999px;
+            background-color: #ecfdf5;
+            border: 2px solid #a7f3d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #059669;
+            font-size: 20px;
+        }
+
+        .success-ring {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            background-color: #d1fae5;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #059669;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .success-title {
+            font-size: 20px;
+            font-weight: 900;
+            color: #111827;
+            letter-spacing: -0.025em;
+            margin: 0 0 4px;
+        }
+
+        .modal-body {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.5;
+            margin: 0 0 12px;
+        }
+
+        .success-body {
+            font-size: 12px;
+            color: #6b7280;
+            margin: 0 0 24px;
+        }
+
+        .modal-ref {
+            font-size: 10px;
+            color: #9ca3af;
+        }
+
+        .btn-done {
+            width: 100%;
+            padding: 14px;
+            background-color: #059669;
+            color: #ffffff;
+            border: none;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-done:hover {
+            background-color: #047857;
+        }
+
+        .toast {
+            position: fixed;
+            top: 64px;
+            right: 16px;
+            background-color: #111827;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            font-size: 12px;
+            font-weight: 500;
+            z-index: 70;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateY(-100px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast i {
+            color: #fbbf24;
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
 
-<body class="bg-white min-h-screen flex flex-col items-center justify-center p-4 select-none">
+<body>
 
-    <!-- MAIN CARD -->
-    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-gray-100 p-6 space-y-5">
-
-        <!-- HEADER -->
-        <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                <i class="fa-solid fa-mobile-screen text-emerald-600"></i>
+    <div class="card">
+        <div class="header">
+            <div class="header-icon">
+                <i class="fa-solid fa-mobile-screen"></i>
             </div>
             <div>
-                <div class="text-sm font-extrabold text-gray-900">M-PESA Deposit</div>
-                <div class="text-[10px] text-gray-400">STK Push · Safaricom</div>
+                <div class="header-title">M-PESA Deposit</div>
+                <div class="header-sub">STK Push · Safaricom</div>
             </div>
         </div>
 
-        <!-- AMOUNT INPUT -->
-        <div class="space-y-2">
-            <label for="amountInput" class="text-[11px] font-bold text-gray-700 flex items-center">
-                <i class="fa-solid fa-money-bill-wave mr-1.5 text-emerald-600"></i> Amount (KES)
+        <div class="field">
+            <label for="amountInput" class="field-label">
+                <i class="fa-solid fa-money-bill-wave"></i> Amount (KES)
             </label>
-            <input id="amountInput" type="number" min="1" step="1" placeholder="e.g. 1000"
-                oninput="updateSummary()"
-                class="w-full px-4 py-3.5 border-2 border-gray-200 focus:border-emerald-500 rounded-2xl text-sm font-bold text-gray-900 outline-none transition-colors">
-            <div class="text-[10px] text-gray-400" id="usdNote">Enter the amount to pay via M-PESA.</div>
+            <input id="amountInput" class="input-box" type="number" min="1" step="1" placeholder="e.g. 1000"
+                oninput="updateSummary()">
+            <div class="hint" id="usdNote">Enter the amount to pay via M-PESA.</div>
         </div>
 
-        <!-- PHONE INPUT -->
-        <div class="space-y-2">
-            <label for="mpesaPhoneInput" class="text-[11px] font-bold text-gray-700 flex items-center">
-                <i class="fa-solid fa-phone mr-1.5 text-emerald-600"></i> M-Pesa Phone Number
+        <div class="field">
+            <label for="mpesaPhoneInput" class="field-label">
+                <i class="fa-solid fa-phone"></i> M-Pesa Phone Number
             </label>
-            <input id="mpesaPhoneInput" type="tel" inputmode="numeric" placeholder="01XXXXXXXX / 07XXXXXXXX"
-                oninput="formatPhoneInput(this)" autocomplete="tel"
-                class="w-full px-4 py-3.5 border-2 border-gray-200 focus:border-emerald-500 rounded-2xl text-sm font-bold text-gray-900 outline-none tracking-wider transition-colors">
-            <p class="text-[10px] text-gray-400 flex items-center">
-                <i class="fa-solid fa-circle-info mr-1"></i> Accepts 01... and 07... numbers. An STK push will be sent to this number.
+            <input id="mpesaPhoneInput" class="input-box" type="tel" inputmode="numeric" placeholder="01XXXXXXXX / 07XXXXXXXX"
+                oninput="formatPhoneInput(this)" autocomplete="tel">
+            <p class="hint">
+                <i class="fa-solid fa-circle-info"></i> Accepts 01... and 07... numbers. An STK push will be sent to this number.
             </p>
-            <p id="phoneError" class="hidden text-[10px] font-bold text-red-500">
-                <i class="fa-solid fa-circle-exclamation mr-1"></i> Invalid number. Must start with 01 or 07 and be 10 digits.
+            <p id="phoneError" class="error-text hidden">
+                <i class="fa-solid fa-circle-exclamation"></i> Invalid number. Must start with 01 or 07 and be 10 digits.
             </p>
         </div>
 
-        <!-- SUMMARY -->
-        <div class="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl space-y-1.5">
-            <div class="flex justify-between items-center">
-                <span class="text-[11px] text-gray-500 font-medium">Amount (KES)</span>
-                <span class="text-sm font-extrabold text-emerald-700" id="kesLabel">KES 0.00</span>
+        <div class="summary-box">
+            <div class="summary-row">
+                <span class="summary-label">Amount (KES)</span>
+                <span class="summary-kes" id="kesLabel">KES 0.00</span>
             </div>
-            <div class="flex justify-between items-center">
-                <span class="text-[11px] text-gray-500 font-medium">Amount (USD)</span>
-                <span class="text-sm font-extrabold text-gray-900" id="usdLabel">$0.00</span>
+            <div class="summary-row">
+                <span class="summary-label">Amount (USD)</span>
+                <span class="summary-usd" id="usdLabel">$0.00</span>
             </div>
         </div>
 
-        <!-- PAY BUTTON -->
-        <button id="payNowBtn" type="button" onclick="payDepositNow()"
-            class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-extrabold transition-all shadow-md flex items-center justify-center space-x-2">
+        <button id="payNowBtn" class="btn-primary" type="button" onclick="payDepositNow()">
             <i class="fa-solid fa-bolt"></i>
             <span id="payNowLabel">Send STK Push</span>
         </button>
 
-        <div class="flex items-center justify-center space-x-1.5 text-[10px] text-emerald-600 font-medium">
-            <i class="fa-solid fa-shield-halved text-xs"></i>
+        <div class="footer-note">
+            <i class="fa-solid fa-shield-halved"></i>
             <span>Secured by M-PESA · Safaricom Daraja</span>
         </div>
     </div>
 
-    <!-- PROCESSING OVERLAY -->
-    <div id="processingOverlay" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-xs w-full text-center space-y-4">
-            <div class="w-14 h-14 mx-auto rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center">
-                <i class="fa-solid fa-spinner fa-spin text-emerald-600 text-xl"></i>
+    <div id="processingOverlay" class="overlay top hidden">
+        <div class="modal-card compact">
+            <div class="spinner-ring">
+                <i class="fa-solid fa-spinner fa-spin"></i>
             </div>
-            <div class="text-sm font-extrabold text-gray-900">Check your phone</div>
-            <p class="text-xs text-gray-500 leading-relaxed" id="processingMsg">An M-PESA prompt has been sent. Enter your PIN to complete the payment.</p>
-            <div class="text-[10px] text-gray-400" id="processingRef"></div>
+            <div class="modal-title">Check your phone</div>
+            <p class="modal-body" id="processingMsg">An M-PESA prompt has been sent. Enter your PIN to complete the payment.</p>
+            <div class="modal-ref" id="processingRef"></div>
         </div>
     </div>
 
-    <!-- SUCCESS OVERLAY -->
-    <div id="successOverlay" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
-            <div class="w-20 h-20 mx-auto bg-emerald-100 rounded-full flex items-center justify-center mb-4">
-                <svg class="w-10 h-10 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+    <div id="successOverlay" class="overlay hidden">
+        <div class="modal-card">
+            <div class="success-ring">
+                <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
             </div>
-            <h3 class="text-xl font-black text-gray-900 tracking-tight mb-1">PAYMENT SUCCESSFUL</h3>
-            <p id="successDetailsMsg" class="text-xs text-gray-500 mb-6">Your payment has been completed.</p>
-            <button type="button" onclick="closeSuccessOverlay()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs transition-all shadow-md">
+            <h3 class="success-title">PAYMENT SUCCESSFUL</h3>
+            <p id="successDetailsMsg" class="success-body">Your payment has been completed.</p>
+            <button type="button" class="btn-done" onclick="closeSuccessOverlay()">
                 Done
             </button>
         </div>
     </div>
 
-    <!-- TOAST -->
-    <div id="toast" class="fixed top-16 right-4 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-medium translate-y-[-100px] opacity-0 transition-all duration-300 z-[70] flex items-center space-x-2">
-        <i class="fa-solid fa-circle-info text-amber-400" id="toastIcon"></i>
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-info" id="toastIcon"></i>
         <span id="toastMsg">Action triggered</span>
     </div>
 
@@ -172,13 +482,11 @@
         function showToast(message) {
             const toast = document.getElementById('toast');
             document.getElementById('toastMsg').innerText = message;
-            toast.classList.remove('translate-y-[-100px]', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
+            toast.classList.add('show');
 
             if (toastTimeoutId) clearTimeout(toastTimeoutId);
             toastTimeoutId = setTimeout(() => {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('translate-y-[-100px]', 'opacity-0');
+                toast.classList.remove('show');
             }, 2500);
         }
 
@@ -210,7 +518,6 @@
         function resetPayNowBtn() {
             const btn = document.getElementById('payNowBtn');
             btn.disabled = false;
-            btn.classList.remove('opacity-60', 'cursor-not-allowed');
             document.getElementById('payNowLabel').innerText = 'Send STK Push';
         }
 
@@ -248,7 +555,6 @@
 
             const btn = document.getElementById('payNowBtn');
             btn.disabled = true;
-            btn.classList.add('opacity-60', 'cursor-not-allowed');
             document.getElementById('payNowLabel').innerText = 'Sending STK Push...';
 
             try {
