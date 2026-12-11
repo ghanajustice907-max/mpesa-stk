@@ -18,6 +18,10 @@ if (fs.existsSync(publicDir)) {
 }
 app.use(express.static(__dirname));
 
+app.get("/favicon.ico", (req, res) => {
+    res.status(204).end();
+});
+
 app.get("/health", (req, res) => {
     res.json({
         status: "ok",
